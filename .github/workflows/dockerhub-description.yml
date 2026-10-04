@@ -21,4 +21,4 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ secrets.DOCKERHUB_USERNAME }}/proxmox-datacenter-manager
           readme-filepath: ./README.md
-          short-description: "Containerized Proxmox Datacenter Manager — amd64, no systemd, hardened UI"
+          short-description: "Unofficial Proxmox Datacenter Manager image built from official packages. Versioned, amd64."

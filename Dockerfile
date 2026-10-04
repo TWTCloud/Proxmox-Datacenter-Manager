@@ -3,9 +3,11 @@
 FROM debian:trixie-slim
 
 LABEL org.opencontainers.image.title="Proxmox Datacenter Manager"
-LABEL org.opencontainers.image.description="Containerized Proxmox Datacenter Manager (PDM) - amd64, no systemd"
+LABEL org.opencontainers.image.description="Unofficial Proxmox Datacenter Manager image built from official packages"
 LABEL org.opencontainers.image.source="https://github.com/williamboglietti/proxmox-datacenter-manager"
-LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.url="https://github.com/williamboglietti/proxmox-datacenter-manager"
+LABEL org.opencontainers.image.documentation="https://github.com/williamboglietti/proxmox-datacenter-manager#readme"
+LABEL org.opencontainers.image.licenses="MIT AND AGPL-3.0-only"
 
 ENV DEBIAN_FRONTEND=noninteractive \
     DEBCONF_NOWARNINGS=yes

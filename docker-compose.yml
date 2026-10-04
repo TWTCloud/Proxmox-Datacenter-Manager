@@ -2,6 +2,7 @@
 services:
   pdm:
     image: ghcr.io/williamboglietti/proxmox-datacenter-manager:latest
+    pull_policy: always
     # build: .                       # build local au lieu de l'image publiée
     container_name: pdm
     hostname: pdm                    # nom du nœud affiché par PDM
@@ -17,7 +18,7 @@ services:
     # dns_search:
     #   - lan.local
     environment:
-      PDM_ROOT_PASSWORD: "change-me"     # root@pam, réappliqué à chaque démarrage
+      PDM_ROOT_PASSWORD: "${PDM_ROOT_PASSWORD:?Set PDM_ROOT_PASSWORD in .env}"
       DISABLE_SUBSCRIPTION_NAG: "true"   # popup "no valid subscription"
       DISABLE_UPDATES_TAB: "true"        # MAJ par image, pas par apt
       DISABLE_POWER_BUTTONS: "true"      # reboot/shutdown gérés via Docker
