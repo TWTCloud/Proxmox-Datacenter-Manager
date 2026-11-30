@@ -1,6 +1,6 @@
 # Proxmox Datacenter Manager - image conteneur (sans systemd).
 # Installe les paquets .deb officiels Proxmox depuis le dépôt PDM.
-FROM debian:trixie-slim
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 LABEL org.opencontainers.image.title="Proxmox Datacenter Manager"
 LABEL org.opencontainers.image.description="Proxmox Datacenter Manager in Docker — manage multiple PVE clusters from a single web UI. No systemd, hardened UI, auto-updates."
