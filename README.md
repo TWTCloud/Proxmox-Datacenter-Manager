@@ -1,161 +1,46 @@
-<div align="center">
-<img src="https://raw.githubusercontent.com/williamboglietti/proxmox-datacenter-manager/main/.github/banner.png" alt="Proxmox Datacenter Manager" width="100%" />
+# Proxmox Datacenter Manager for Docker
 
-[![Docker Pulls](https://img.shields.io/docker/pulls/williamboglietti/proxmox-datacenter-manager?style=flat&logo=docker&label=Docker%20Pulls)](https://hub.docker.com/r/williamboglietti/proxmox-datacenter-manager) [![Stars](https://img.shields.io/github/stars/williamboglietti/proxmox-datacenter-manager?style=flat&logo=github&label=Stars)](https://github.com/williamboglietti/proxmox-datacenter-manager) [![Release](https://img.shields.io/github/v/release/williamboglietti/proxmox-datacenter-manager?style=flat&logo=github&label=Release)](https://github.com/williamboglietti/proxmox-datacenter-manager/releases) [![License](https://img.shields.io/github/license/williamboglietti/proxmox-datacenter-manager?style=flat&label=License)](https://github.com/williamboglietti/proxmox-datacenter-manager/blob/main/LICENSE) [![Build](https://img.shields.io/github/actions/workflow/status/williamboglietti/proxmox-datacenter-manager/docker-publish.yml?style=flat&logo=githubactions&label=Build)](https://github.com/williamboglietti/proxmox-datacenter-manager/actions)
+**Unofficial container image for homelabs and testing · Linux amd64 only**
 
-**Run Proxmox Datacenter Manager in Docker.**
-Manage multiple PVE clusters from a single web UI, no dedicated VM needed.
+[Lire en français](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/blob/main/README.fr.md)
 
-🇫🇷 [Lire en français](README.fr.md)
-</div>
+Use the Proxmox Datacenter Manager web interface to manage Proxmox VE clusters from a Docker host. TWT Cloud maintains the container packaging. For production deployments, follow the [official Proxmox installation guide](https://pdm.proxmox.com/docs/installation.html).
 
----
+[Docker Hub](https://hub.docker.com/r/williamboglietti/proxmox-datacenter-manager) · [GitHub Releases](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) · [CI](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/actions/workflows/ci.yml)
 
-<!-- Add a screenshot of your PDM dashboard here: ![PDM Dashboard](https://raw.githubusercontent.com/williamboglietti/proxmox-datacenter-manager/main/.github/screenshot.png) -->
+## Quick start
 
-## Features
+Use Docker Engine and Docker Compose v2 on a Linux amd64 host with port 8443 available. Keep the management port on a trusted network.
 
-- **Full PDM web UI:** the complete Proxmox Datacenter Manager interface, served over HTTPS on port 8443.
-- **Hardened for Docker:** subscription popup, power buttons, updates tab, network editing, and repositories tab are hidden by default (all toggleable via env vars). The container lifecycle is managed by Docker, not the UI.
-- **Automated updates:** GitHub Actions checks for upstream PDM releases hourly and rebuilds the image weekly to pick up Debian updates.
-- **Version-pinned builds:** every image tag matches the bundled PDM version (e.g. `1.1.7`). Build any historical version with `--build-arg PDM_VERSION=x.y.z`.
-- **Built-in healthcheck:** the API endpoint `/api2/json/ping` is monitored out of the box.
-- **No systemd:** runs two lightweight daemons under `tini`, just like a native install but without init system overhead.
+```sh
+git clone https://github.com/TWTCloud/Proxmox-Datacenter-Manager.git pdm-docker
+cd pdm-docker
+```
 
-## Images
+In `docker-compose.yml`, replace the example `PDM_ROOT_PASSWORD` value with a strong, unique password before starting the service.
 
-| Registry | Reference |
-|---|---|
-| Docker Hub | `docker pull williamboglietti/proxmox-datacenter-manager` |
-| GHCR | `docker pull ghcr.io/williamboglietti/proxmox-datacenter-manager` |
-
-Tags follow the upstream PDM version: `latest`, `1.1`, `1.1.7`.
-
-> **Architecture:** `linux/amd64` only. Proxmox does not publish PDM packages for arm64.
-
-## Quick Start
-
-### Docker Compose (recommended)
-
-```bash
-# Clone and configure
-git clone https://github.com/williamboglietti/proxmox-datacenter-manager.git
-cd proxmox-datacenter-manager
-cp .env.example .env   # edit .env to set your password
-
-# Launch
+```sh
 docker compose up -d
+docker compose ps
 ```
 
-### docker run
+Open `https://<host>:8443` and sign in as `root@pam`. A new instance uses a self-signed certificate. The named volumes store configuration, TLS keys and state. Keep them when recreating the container and back them up before an upgrade.
 
-```bash
-docker run -d --name pdm \
-  -p 8443:8443 \
-  --hostname pdm \
-  --tmpfs /run:exec,mode=0755 \
-  -e PDM_ROOT_PASSWORD=change-me \
-  -v pdm-config:/etc/proxmox-datacenter-manager \
-  -v pdm-data:/var/lib/proxmox-datacenter-manager \
-  ghcr.io/williamboglietti/proxmox-datacenter-manager:latest
-```
+## Images and upgrades
 
-> Open `https://<host>:8443` (self-signed certificate), log in with realm `root@pam` and the configured password.
+Both registries publish Linux amd64 images under the established package names.
 
-> **Tip:** `--hostname pdm` sets the node name displayed by PDM. Without it, the container ID is used. `--tmpfs /run` avoids PDM's `shmem is not on tmpfs` warning.
+| Registry | Image |
+| --- | --- |
+| GitHub Container Registry | `ghcr.io/williamboglietti/proxmox-datacenter-manager` |
+| Docker Hub | `docker.io/williamboglietti/proxmox-datacenter-manager` |
 
-## Configuration
+Use an exact version tag or image digest for a repeatable installation. See the [release notes](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) for available versions. To upgrade, set the desired image reference in Compose, then run `docker compose pull` and `docker compose up -d`. Docker manages the container lifecycle and updates are delivered by replacing the image.
 
-| Variable | Default | Description |
-|---|---|---|
-| `PDM_ROOT_PASSWORD` | N/A | `root@pam` password, (re)applied on every start. |
-| `PDM_PORT` | `8443` | HTTPS port for the UI/API. |
-| `DISABLE_SUBSCRIPTION_NAG` | `false` | Hide the "No valid subscription" dialog. |
-| `DISABLE_UPDATES_TAB` | `true` | Hide the "Updates" tab (updates are done by image). |
-| `DISABLE_POWER_BUTTONS` | `true` | Hide "Reboot"/"Shutdown" buttons (lifecycle via Docker). |
-| `DISABLE_SUBSCRIPTION_PANEL` | `true` | Hide the local "Subscription" menu entry. |
-| `DISABLE_NETWORK_EDIT` | `true` | Lock "Network & Time" view read-only (managed via Docker). |
-| `DISABLE_REPOSITORIES` | `true` | Hide the "Repositories" tab and clear apt sources. |
-| `TZ` | N/A | Timezone (e.g. `Europe/Paris`), applied on every start. |
+The [maintenance guide](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/blob/main/docs/maintenance.md) covers configuration, persistence, local builds and standalone scripts.
 
-If `PDM_ROOT_PASSWORD` is not provided, set the password manually:
+## Support and licensing
 
-```bash
-docker exec -it pdm passwd
-docker restart pdm
-```
+For container packaging bugs, [open a GitHub issue](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/issues/new/choose). Report vulnerabilities through the [security policy](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/blob/main/SECURITY.md). See the [contribution guide](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/blob/main/CONTRIBUTING.md) for local checks.
 
-DNS is configured on the Docker side (`--dns 1.1.1.1 --dns-search lan.local`, or the `dns:`/`dns_search:` keys in Compose); PDM displays those values as-is.
-
-## Persistence
-
-| Volume | Contents |
-|---|---|
-| `/etc/proxmox-datacenter-manager` | Configuration, certificates, keys |
-| `/var/lib/proxmox-datacenter-manager` | State, database |
-
-## Updates
-
-PDM is updated **by swapping the image**, not via `apt` inside the container. An `apt upgrade` from the "Updates" tab would write to the container layer (lost on recreate) and may fail without systemd.
-
-```bash
-docker compose pull && docker compose up -d
-```
-
-The `auto-update` workflow checks hourly for new PDM versions and rebuilds the current image weekly to pick up Debian package updates. Images are published only after the security scan passes. PDM's daily apt timer is inert in the container (no systemd/cron runs).
-
-## Architecture
-
-PDM runs as two daemons, just like a native install, supervised by a small entrypoint under `tini`:
-
-- `proxmox-datacenter-privileged-api`: runs as root, exposes the UNIX socket `/run/proxmox-datacenter-manager/priv.sock`.
-- `proxmox-datacenter-api`: runs as `www-data`, serves the API and web UI over HTTPS on port 8443.
-
-## Building Locally
-
-```bash
-docker build -t pdm:local .
-docker run -d --name pdm -p 8443:8443 -e PDM_ROOT_PASSWORD=change-me pdm:local
-```
-
-To build a specific historical version:
-
-```bash
-docker build --build-arg PDM_VERSION=1.0.7 -t pdm:1.0.7 .
-```
-
-## Releases
-
-A git tag `vX.Y.Z` builds and publishes PDM version `X.Y.Z` to GHCR and Docker Hub. `latest` and `X.Y` aliases track the newest version only.
-
-```bash
-git tag v1.1.7 && git push origin v1.1.7
-```
-
-The `build-versions` workflow (manual trigger via *Actions -> Build historical PDM versions*) rebuilds older versions. The Dockerfile pins `proxmox-datacenter-manager=<version>` and auto-selects the matching `-ui`/`-docs` packages.
-
-## Bonus: Disable Subscription Popup (Bare-Metal)
-
-Unrelated to the container image. Two scripts, run as root on the target host. Common options: `--persist` (re-applies on boot and after `apt`), `--revert` (undo).
-
-### PDM
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/williamboglietti/proxmox-datacenter-manager/main/scripts/disable-pdm-popup.sh | bash
-```
-
-### PVE / PBS
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/williamboglietti/proxmox-datacenter-manager/main/scripts/disable-proxmox-popup.sh | bash
-```
-
-> ⚠️ Not supported by Proxmox. Review any script before running it as root.
-
-## License
-
-MIT for the packaging files in this repository. The bundled Proxmox components are licensed under AGPL-3.0, see the [`NOTICE`](NOTICE) file for details.
-
-Based on the official [Proxmox documentation](https://pdm.proxmox.com/docs/) and the `download.proxmox.com/debian/pdm` package repository. Proxmox® is a registered trademark of Proxmox Server Solutions GmbH; this project is not affiliated with or endorsed by Proxmox.
-
-> **Note:** This image is intended for home labs and testing. It is not an officially supported Proxmox deployment method. For production use, follow the [official installation guide](https://pdm.proxmox.com/docs/installation.html).
+The packaging files use the [MIT License](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/blob/main/LICENSE). The [third-party notice](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/blob/main/NOTICE) identifies the licenses and source locations for bundled software. Proxmox is a registered trademark of Proxmox Server Solutions GmbH.
