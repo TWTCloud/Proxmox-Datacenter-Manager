@@ -52,7 +52,7 @@ jobs:
         version: ${{ fromJSON(needs.prep.outputs.matrix) }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v4
