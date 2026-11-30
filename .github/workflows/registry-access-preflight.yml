@@ -1,0 +1,60 @@
+name: Check TWTCloud Docker Hub access
+
+on:
+  push:
+    branches: [codex/dockerhub-twtcloud-access]
+    paths: [".github/workflows/registry-access-preflight.yml"]
+
+permissions: {}
+
+jobs:
+  preflight:
+    if: github.repository == 'TWTCloud/Proxmox-Datacenter-Manager'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Inspect the write scopes granted by Docker Hub
+        env:
+          HUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          HUB_SECRET: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          user = os.environ["HUB_USER"]
+          secret = os.environ["HUB_SECRET"]
+          if not user or not secret:
+              raise SystemExit("Existing Docker Hub credentials are unavailable.")
+          basic = base64.b64encode(f"{user}:{secret}".encode()).decode()
+
+          repositories = [
+              "williamboglietti/proxmox-datacenter-manager",
+              "twtcloud/caddy-cloudflare",
+              "twtcloud/proxmox-datacenter-manager",
+              "twtcloud/pxe-tools",
+          ]
+          for repository in repositories:
+              query = urllib.parse.urlencode({
+                  "service": "registry.docker.io",
+                  "scope": f"repository:{repository}:pull,push",
+              })
+              request = urllib.request.Request(
+                  f"https://auth.docker.io/token?{query}",
+                  headers={"Authorization": f"Basic {basic}"},
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=15) as response:
+                      encoded = json.load(response)["token"].split(".")[1]
+                  claims = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
+              except urllib.error.HTTPError as error:
+                  print(repository, "HTTP", error.code)
+                  continue
+              scopes = next((entry["actions"] for entry in claims.get("access", [])
+                             if entry.get("name") == repository), [])
+              print(repository, "pull=" + str("pull" in scopes), "push=" + str("push" in scopes))
+          PY
