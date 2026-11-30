@@ -58,7 +58,9 @@ jobs:
 
       - name: Vérifier le démarrage de PDM
         run: |
-          container=$(docker run --detach --tmpfs /run:exec,mode=0755 \
+          # PDM utilise le nom et le domaine DNS du conteneur pour son certificat TLS.
+          container=$(docker run --detach --hostname pdm --dns-search test \
+            --tmpfs /run:exec,mode=0755 \
             --env PDM_ROOT_PASSWORD="$(openssl rand -hex 24)" pdm-ci:pr)
           trap 'docker rm -fv "$container" >/dev/null' EXIT
           for attempt in {1..30}; do
