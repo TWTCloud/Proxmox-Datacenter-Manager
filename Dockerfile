@@ -3,12 +3,11 @@
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 LABEL org.opencontainers.image.title="Proxmox Datacenter Manager"
-LABEL org.opencontainers.image.description="Proxmox Datacenter Manager in Docker — manage multiple PVE clusters from a single web UI. No systemd, hardened UI, auto-updates."
-LABEL org.opencontainers.image.source="https://github.com/williamboglietti/proxmox-datacenter-manager"
-LABEL org.opencontainers.image.documentation="https://github.com/williamboglietti/proxmox-datacenter-manager#readme"
+LABEL org.opencontainers.image.description="Unofficial Linux amd64 container for Proxmox Datacenter Manager, intended for homelabs and testing."
+LABEL org.opencontainers.image.source="https://github.com/TWTCloud/Proxmox-Datacenter-Manager"
+LABEL org.opencontainers.image.documentation="https://github.com/TWTCloud/Proxmox-Datacenter-Manager#readme"
 LABEL org.opencontainers.image.url="https://hub.docker.com/r/williamboglietti/proxmox-datacenter-manager"
-LABEL org.opencontainers.image.vendor="williamboglietti"
-LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.vendor="TWT Cloud"
 
 ENV DEBIAN_FRONTEND=noninteractive \
     DEBCONF_NOWARNINGS=yes
@@ -100,6 +99,7 @@ RUN mkdir -p \
         /var/lib/proxmox-datacenter-manager \
         /var/log/proxmox-datacenter-manager
 
+COPY LICENSE NOTICE /usr/share/doc/proxmox-datacenter-manager-docker/
 COPY disable-subscription-nag.html /usr/local/share/pdm/disable-subscription-nag.html
 COPY disable-updates-tab.html /usr/local/share/pdm/disable-updates-tab.html
 COPY disable-power-buttons.html /usr/local/share/pdm/disable-power-buttons.html
