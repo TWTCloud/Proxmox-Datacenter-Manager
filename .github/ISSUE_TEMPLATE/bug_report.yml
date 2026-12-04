@@ -1,0 +1,28 @@
+name: Packaging bug
+description: Report a problem with the Proxmox Datacenter Manager container
+title: "[Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Image tag or digest
+      placeholder: ghcr.io/williamboglietti/proxmox-datacenter-manager:1.1.10
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the host OS and architecture, plus the Docker and Compose versions.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps and observed behavior
+      description: Describe what you did, what you expected and what happened. Remove credentials and host identifiers from configuration and logs. English and French are welcome.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Use [private reporting](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/security/advisories/new) for vulnerabilities.

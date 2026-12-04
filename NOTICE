@@ -1,41 +1,50 @@
-Proxmox Datacenter Manager (Docker)
-===================================
+Proxmox Datacenter Manager for Docker
+=====================================
 
-This project packages Proxmox Datacenter Manager into a container image. It is an
-unofficial, community-maintained build and is not affiliated with, nor endorsed
-by, Proxmox Server Solutions GmbH.
+This is an unofficial container package maintained by TWT Cloud for homelabs
+and testing. Proxmox Server Solutions GmbH does not maintain or endorse it.
+Proxmox is a registered trademark of Proxmox Server Solutions GmbH.
 
-Packaging files in this repository
-----------------------------------
-The packaging files authored here (Dockerfile, entrypoint.sh,
-disable-subscription-nag.html, docker-compose.yml, workflows) are licensed under
-the MIT License. See the LICENSE file.
+Packaging
+---------
 
-Bundled third-party software
-----------------------------
-The container image installs, unmodified, the official Proxmox `.deb` packages
-from http://download.proxmox.com/debian/pdm:
+The files authored for this repository, including the Dockerfile, startup
+script, Compose example and UI overrides, are distributed under the MIT
+License. See LICENSE, included next to this notice in the container.
 
-  - proxmox-datacenter-manager-container-meta
-  - proxmox-datacenter-manager-ui
-  - and their dependencies
+Bundled software
+----------------
 
-These packages, and Proxmox Datacenter Manager itself, are
-Copyright (C) Proxmox Server Solutions GmbH and are distributed under the
-GNU Affero General Public License, version 3 (AGPL-3.0).
-See https://www.gnu.org/licenses/agpl-3.0.html
+This image includes Debian packages and Proxmox Datacenter Manager packages.
+Individual package licenses and attributions are available in the container
+under /usr/share/doc/<package>/copyright. Debian package sources are listed
+at https://sources.debian.org/. The Proxmox copyright notices identify PDM,
+its UI and its container meta-package as AGPL-3.0-or-later.
 
-Corresponding source code for these AGPL components is published by Proxmox and
-available at:
+This project installs the upstream Debian packages. Its startup script and
+optional UI overrides configure the running container. Source for those
+changes is in this repository at the revision used for the image.
 
-  - https://git.proxmox.com/            (upstream source repositories)
-  - http://download.proxmox.com/debian/pdm   (binary and source packages)
+Proxmox source projects
+-----------------------
 
-No Proxmox source code is modified by this project. The image runs the official
-binaries; only the startup process is adapted for a container environment.
+- Core, client, documentation, and UI (UI packaging is under ui/debian):
+  https://git.proxmox.com/?p=proxmox-datacenter-manager.git;a=summary
+- Container meta-package:
+  https://git.proxmox.com/?p=proxmox-datacenter-manager-meta.git;a=summary
+- Upstream binary package index:
+  https://download.proxmox.com/debian/pdm/dists/trixie/pdm-no-subscription/binary-amd64/
 
-Trademarks
-----------
-"Proxmox" is a registered trademark of Proxmox Server Solutions GmbH. The name is
-used here in a descriptive (nominative) manner only, to indicate the software the
-image provides.
+Use dpkg-query -W inside a container to identify the installed package
+versions. Exact-version image tags refer to the core PDM release. The UI and
+meta-package version may differ.
+
+Verified source revisions for the published 1.1.10 amd64 image
+--------------------------------------------------------------
+
+- Core, client and documentation 1.1.10:
+  https://git.proxmox.com/?p=proxmox-datacenter-manager.git;a=commit;h=fa9f8b58161d76d6ca5efaca274303442e44a3b6
+- UI 1.1.5:
+  https://git.proxmox.com/?p=proxmox-datacenter-manager.git;a=commit;h=0f7eef1b6a233b547c373110d89bc721416dd6e6
+- Container meta-package 1.1.0:
+  https://git.proxmox.com/?p=proxmox-datacenter-manager-meta.git;a=commit;h=f6ec1e3637da72b2348c3bc989cc45a8ab0dee4a
