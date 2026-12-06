@@ -31,19 +31,16 @@ RUN wget -qO /usr/share/keyrings/proxmox-archive-keyring.gpg \
         https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg && \
     echo "${PROXMOX_KEYRING_SHA256}  /usr/share/keyrings/proxmox-archive-keyring.gpg" | sha256sum -c -
 
-# 3. Dépôt apt PDM (format deb822).
-RUN printf '%s\n' \
-        'Types: deb' \
-        'URIs: http://download.proxmox.com/debian/pdm' \
-        'Suites: trixie' \
-        'Components: pdm-no-subscription' \
-        'Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg' \
-        > /etc/apt/sources.list.d/proxmox.sources
+# 3. Source commune à la détection, au build et à la promotion à blanc.
+COPY scripts/pdm.sources /etc/apt/sources.list.d/proxmox.sources
 
 # Version PDM à embarquer. Vide = dernière disponible (méta-paquet). Sinon, build
 # reproductible d'une version historique (ex. 1.0.7) : on pinne le paquet principal
 # et on choisit la -ui/-docs compatible (voir étape 4).
 ARG PDM_VERSION=
+# Tous deux fournis par le plan. Le chemin historique reste disponible sans eux.
+ARG PDM_APT_INRELEASE_SHA256=
+ARG PDM_APT_PACKAGE_SHA256=
 
 # 4. Installe le cœur PDM (daemons) + l'interface web + la doc locale.
 # debian:*-slim exclut /usr/share/doc/* via dpkg ; on réinclut la doc HTML de PDM
@@ -60,6 +57,13 @@ ARG PDM_VERSION=
 RUN apt-get update && \
     echo 'path-include /usr/share/doc/proxmox-datacenter-manager/html/*' \
         > /etc/dpkg/dpkg.cfg.d/pdm-docs && \
+    if [ -n "$PDM_APT_INRELEASE_SHA256$PDM_APT_PACKAGE_SHA256" ]; then \
+        test -n "$PDM_VERSION" && test -n "$PDM_APT_INRELEASE_SHA256" && \
+        test -n "$PDM_APT_PACKAGE_SHA256" && test "$(dpkg --print-architecture)" = amd64 && \
+        printf '%s  %s\n' "$PDM_APT_INRELEASE_SHA256" \
+            /var/lib/apt/lists/download.proxmox.com_debian_pdm_dists_trixie_InRelease \
+            | sha256sum -c - || exit 1; \
+    fi && \
     if [ -z "$PDM_VERSION" ]; then \
         apt-get install -y --no-install-recommends \
             proxmox-datacenter-manager-container-meta \
@@ -74,11 +78,20 @@ RUN apt-get update && \
         DOCS_VER="$(pick proxmox-datacenter-manager-docs)"; \
         echo "Building PDM=$PDM_VERSION (ui=$UI_VER docs=$DOCS_VER)"; \
         [ -n "$UI_VER" ] || { echo "no -ui <= $PDM_VERSION" >&2; exit 1; }; \
+        CORE="proxmox-datacenter-manager=$PDM_VERSION"; \
+        if [ -n "$PDM_APT_PACKAGE_SHA256" ]; then \
+            DOWNLOAD_DIR="$(mktemp -d)" || exit 1; \
+            chmod 755 "$DOWNLOAD_DIR" && (cd "$DOWNLOAD_DIR" && apt-get download "$CORE") || exit 1; \
+            set -- "$DOWNLOAD_DIR"/*.deb; \
+            test "$#" -eq 1 && test -f "$1" && \
+                printf '%s  %s\n' "$PDM_APT_PACKAGE_SHA256" "$1" | sha256sum -c - || exit 1; \
+            CORE="$1"; \
+        fi; \
         apt-get install -y --no-install-recommends \
-            systemd \
-            "proxmox-datacenter-manager=$PDM_VERSION" \
+            systemd "$CORE" \
             "proxmox-datacenter-manager-ui=$UI_VER" \
-            ${DOCS_VER:+"proxmox-datacenter-manager-docs=$DOCS_VER"} ; \
+            ${DOCS_VER:+"proxmox-datacenter-manager-docs=$DOCS_VER"} && \
+        test "$(dpkg-query -W -f='${Version}' proxmox-datacenter-manager)" = "$PDM_VERSION" ; \
     fi && \
     # Supprime wget (utilisé uniquement pour le keyring, inutile au runtime).
     apt-get purge -y --auto-remove wget && \
