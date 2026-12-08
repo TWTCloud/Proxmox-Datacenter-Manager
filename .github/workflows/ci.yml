@@ -37,10 +37,32 @@ jobs:
       - name: Vérifier les scripts et Docker Compose
         run: |
           python3 .github/scripts/test_classify_changes.py
+          python3 tests/test-pdm-apt-plan.py
           for script in entrypoint.sh scripts/*.sh; do
             bash -n "$script"
           done
           docker compose config --quiet
+
+      # Recette ponctuelle du paquet 1.2.1. Les autres PR gardent le build courant.
+      - name: Vérifier la capture APT signée de PDM 1.2.1
+        id: pdm
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.head_ref == 'codex/pdm-121-packaging'
+        run: |
+          test "$(uname -m)" = x86_64
+          snapshot=$(mktemp -d)
+          trap 'rm -rf "$snapshot"' EXIT
+          root=https://download.proxmox.com/debian/pdm/dists/trixie
+          curl -fsS --max-time 60 "$root/InRelease" -o "$snapshot/InRelease"
+          curl -fsS --max-time 60 "$root/pdm-no-subscription/binary-amd64/Packages.gz" -o "$snapshot/Packages.gz"
+          curl -fsS --max-time 60 https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg \
+            -o "$snapshot/key.gpg"
+          python3 scripts/pdm-apt-plan.py --keyring "$snapshot/key.gpg" "$snapshot" \
+            detect --version 1.2.1 > "$snapshot/plan.json"
+          cat "$snapshot/plan.json"
+          jq -r '.build_args | to_entries[] | "\(.key)=\(.value)"' "$snapshot/plan.json" >> "$GITHUB_OUTPUT"
 
       - name: Préparer Buildx
         uses: docker/setup-buildx-action@v4
@@ -55,15 +77,39 @@ jobs:
           pull: true
           no-cache: true
           tags: pdm-ci:pr
+          build-args: |
+            PDM_VERSION=${{ steps.pdm.outputs.PDM_VERSION }}
+            PDM_APT_INRELEASE_SHA256=${{ steps.pdm.outputs.PDM_APT_INRELEASE_SHA256 }}
+            PDM_APT_PACKAGE_SHA256=${{ steps.pdm.outputs.PDM_APT_PACKAGE_SHA256 }}
+
+      - name: Vérifier les paquets installés dans l’image amd64
+        if: steps.pdm.outcome == 'success'
+        env:
+          PDM_VERSION: ${{ steps.pdm.outputs.PDM_VERSION }}
+        run: |
+          test "$PDM_VERSION" = 1.2.1
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' pdm-ci:pr)" = linux/amd64
+          docker image inspect --format '{{.Id}}' pdm-ci:pr
+          for package in proxmox-datacenter-manager proxmox-datacenter-manager-ui proxmox-datacenter-manager-docs; do
+            installed=$(docker run --rm --network none --entrypoint dpkg-query pdm-ci:pr \
+              -W -f='${Status} ${Version}' "$package")
+            test "$installed" = "install ok installed $PDM_VERSION"
+            printf "%s %s\n" "$package" "$installed"
+          done
+          if docker run --rm --network none --entrypoint test pdm-ci:pr \
+            -e /var/lib/dpkg/info/proxmox-datacenter-manager-container-meta.list; then
+            echo "Le méta-paquet conteneur ne doit pas être installé" >&2
+            exit 1
+          fi
 
       - name: Vérifier le démarrage de PDM
         run: |
           # PDM utilise le nom et le domaine DNS du conteneur pour son certificat TLS.
-          container=$(docker run --detach --hostname pdm --dns-search test \
+          container=$(docker run --detach --network none --hostname pdm.test \
             --tmpfs /run:exec,mode=0755 \
             --env PDM_ROOT_PASSWORD="$(openssl rand -hex 24)" pdm-ci:pr)
           trap 'docker rm -fv "$container" >/dev/null' EXIT
-          for attempt in {1..30}; do
+          for _ in {1..30}; do
             if docker exec "$container" curl -fksS --max-time 3 \
                 https://localhost:8443/api2/json/ping >/dev/null 2>&1; then
               exit 0
