@@ -15,6 +15,7 @@ on:
 
 env:
   IMAGE_NAME: proxmox-datacenter-manager
+  DOCKERHUB_IMAGE: docker.io/twtcloud/proxmox-datacenter-manager
 
 jobs:
   build-push:
@@ -175,7 +176,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           GHCR: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
-          DH: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}
+          DH: ${{ env.DOCKERHUB_IMAGE }}
           TAGS: ${{ steps.ver.outputs.tags }}
         run: |
           set -euo pipefail
@@ -191,7 +192,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GHCR: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
-          DH: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}
+          DH: ${{ env.DOCKERHUB_IMAGE }}
           PDM: ${{ steps.ver.outputs.pdm }}
           TAGS: ${{ steps.ver.outputs.tags }}
         run: |

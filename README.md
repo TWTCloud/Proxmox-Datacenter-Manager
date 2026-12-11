@@ -6,7 +6,7 @@
 
 Use the Proxmox Datacenter Manager web interface to manage Proxmox VE clusters from a Docker host. TWT Cloud maintains the container packaging. For production deployments, follow the [official Proxmox installation guide](https://pdm.proxmox.com/docs/installation.html).
 
-[Docker Hub](https://hub.docker.com/r/williamboglietti/proxmox-datacenter-manager) · [GitHub Releases](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) · [CI](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/actions/workflows/ci.yml)
+[Docker Hub](https://hub.docker.com/r/twtcloud/proxmox-datacenter-manager) · [GitHub Releases](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) · [CI](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/actions/workflows/ci.yml)
 
 ## Quick start
 
@@ -33,7 +33,7 @@ Both registries publish Linux amd64 images under the established package names.
 | Registry | Image |
 | --- | --- |
 | GitHub Container Registry | `ghcr.io/williamboglietti/proxmox-datacenter-manager` |
-| Docker Hub | `docker.io/williamboglietti/proxmox-datacenter-manager` |
+| Docker Hub | `docker.io/twtcloud/proxmox-datacenter-manager` |
 
 Use an exact version tag or image digest for a repeatable installation. See the [release notes](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) for available versions. To upgrade, set the desired image reference in Compose, then run `docker compose pull` and `docker compose up -d`. Docker manages the container lifecycle and updates are delivered by replacing the image.
 
