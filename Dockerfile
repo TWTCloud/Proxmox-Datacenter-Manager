@@ -6,7 +6,7 @@ LABEL org.opencontainers.image.title="Proxmox Datacenter Manager"
 LABEL org.opencontainers.image.description="Unofficial Linux amd64 container for Proxmox Datacenter Manager, intended for homelabs and testing."
 LABEL org.opencontainers.image.source="https://github.com/TWTCloud/Proxmox-Datacenter-Manager"
 LABEL org.opencontainers.image.documentation="https://github.com/TWTCloud/Proxmox-Datacenter-Manager#readme"
-LABEL org.opencontainers.image.url="https://hub.docker.com/r/williamboglietti/proxmox-datacenter-manager"
+LABEL org.opencontainers.image.url="https://hub.docker.com/r/twtcloud/proxmox-datacenter-manager"
 LABEL org.opencontainers.image.vendor="TWT Cloud"
 
 ENV DEBIAN_FRONTEND=noninteractive \

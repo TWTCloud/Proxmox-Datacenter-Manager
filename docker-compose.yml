@@ -1,7 +1,7 @@
 # Proxmox Datacenter Manager — docker compose up -d
 services:
   pdm:
-    image: ghcr.io/williamboglietti/proxmox-datacenter-manager:latest
+    image: docker.io/twtcloud/proxmox-datacenter-manager:latest
     # build: .                       # build local au lieu de l'image publiée
     container_name: pdm
     hostname: pdm                    # nom du nœud affiché par PDM

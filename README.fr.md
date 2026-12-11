@@ -6,7 +6,7 @@
 
 Utilisez l’interface web de Proxmox Datacenter Manager pour administrer vos clusters Proxmox VE depuis un hôte Docker. TWT Cloud maintient le packaging du conteneur. Pour la production, suivez le [guide d’installation officiel de Proxmox](https://pdm.proxmox.com/docs/installation.html).
 
-[Docker Hub](https://hub.docker.com/r/williamboglietti/proxmox-datacenter-manager) · [Versions GitHub](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) · [CI](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/actions/workflows/ci.yml)
+[Docker Hub](https://hub.docker.com/r/twtcloud/proxmox-datacenter-manager) · [Versions GitHub](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) · [CI](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/actions/workflows/ci.yml)
 
 ## Démarrage rapide
 
@@ -33,7 +33,7 @@ Les deux registres publient des images Linux amd64 aux adresses habituelles.
 | Registre | Image |
 | --- | --- |
 | GitHub Container Registry | `ghcr.io/williamboglietti/proxmox-datacenter-manager` |
-| Docker Hub | `docker.io/williamboglietti/proxmox-datacenter-manager` |
+| Docker Hub | `docker.io/twtcloud/proxmox-datacenter-manager` |
 
 Fixez un tag de version ou un digest d’image pour reproduire l’installation. Consultez les [notes de version](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) pour choisir une version. Pour mettre à jour, indiquez l’image souhaitée dans Compose, puis exécutez `docker compose pull` et `docker compose up -d`. Docker pilote le conteneur et applique les mises à jour en remplaçant l’image.
 
