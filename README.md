@@ -28,14 +28,15 @@ Open `https://<host>:8443` and sign in as `root@pam`. A new instance uses a self
 
 ## Images and upgrades
 
-Both registries publish Linux amd64 images under the established package names.
+TWT Cloud publishes the same Linux amd64 images to both of its registries. The historical GHCR package is frozen: its existing tags remain available, but it receives no new versions.
 
-| Registry | Image |
+| Distribution | Public image |
 | --- | --- |
-| GitHub Container Registry | `ghcr.io/williamboglietti/proxmox-datacenter-manager` |
-| Docker Hub | `docker.io/twtcloud/proxmox-datacenter-manager` |
+| **TWT Cloud / GHCR** | [`ghcr.io/twtcloud/proxmox-datacenter-manager`](https://github.com/orgs/TWTCloud/packages/container/package/proxmox-datacenter-manager) |
+| **TWT Cloud / Docker Hub** | [`docker.io/twtcloud/proxmox-datacenter-manager`](https://hub.docker.com/r/twtcloud/proxmox-datacenter-manager) |
+| Historical GHCR (frozen) | [`ghcr.io/williamboglietti/proxmox-datacenter-manager`](https://github.com/users/williamboglietti/packages/container/package/proxmox-datacenter-manager) |
 
-Use an exact version tag or image digest for a repeatable installation. See the [release notes](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) for available versions. To upgrade, set the desired image reference in Compose, then run `docker compose pull` and `docker compose up -d`. Docker manages the container lifecycle and updates are delivered by replacing the image.
+The example Compose file pins an exact version. Use an exact version tag or image digest for a repeatable installation; `latest` is a moving tag. See the [release notes](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) for available versions. To upgrade, set the desired image reference in Compose, then run `docker compose pull` and `docker compose up -d`. Docker manages the container lifecycle and updates are delivered by replacing the image.
 
 The [maintenance guide](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/blob/main/docs/maintenance.md) covers configuration, persistence, local builds and standalone scripts.
 

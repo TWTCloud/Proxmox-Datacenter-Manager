@@ -28,14 +28,15 @@ Ouvrez `https://<hôte>:8443` et connectez-vous en tant que `root@pam`. Une nouv
 
 ## Images et mises à jour
 
-Les deux registres publient des images Linux amd64 aux adresses habituelles.
+TWT Cloud publie les mêmes images Linux amd64 dans ses deux registres. Le paquet GHCR historique est gelé : ses tags existants restent disponibles, mais il ne reçoit plus de nouvelle version.
 
-| Registre | Image |
+| Distribution | Image publique |
 | --- | --- |
-| GitHub Container Registry | `ghcr.io/williamboglietti/proxmox-datacenter-manager` |
-| Docker Hub | `docker.io/twtcloud/proxmox-datacenter-manager` |
+| **TWT Cloud / GHCR** | [`ghcr.io/twtcloud/proxmox-datacenter-manager`](https://github.com/orgs/TWTCloud/packages/container/package/proxmox-datacenter-manager) |
+| **TWT Cloud / Docker Hub** | [`docker.io/twtcloud/proxmox-datacenter-manager`](https://hub.docker.com/r/twtcloud/proxmox-datacenter-manager) |
+| GHCR historique (gelé) | [`ghcr.io/williamboglietti/proxmox-datacenter-manager`](https://github.com/users/williamboglietti/packages/container/package/proxmox-datacenter-manager) |
 
-Fixez un tag de version ou un digest d’image pour reproduire l’installation. Consultez les [notes de version](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) pour choisir une version. Pour mettre à jour, indiquez l’image souhaitée dans Compose, puis exécutez `docker compose pull` et `docker compose up -d`. Docker pilote le conteneur et applique les mises à jour en remplaçant l’image.
+Le fichier Compose d’exemple fixe une version exacte. Fixez un tag de version ou un digest d’image pour reproduire l’installation ; `latest` est un tag mobile. Consultez les [notes de version](https://github.com/TWTCloud/Proxmox-Datacenter-Manager/releases) pour choisir une version. Pour mettre à jour, indiquez l’image souhaitée dans Compose, puis exécutez `docker compose pull` et `docker compose up -d`. Docker pilote le conteneur et applique les mises à jour en remplaçant l’image.
 
 Le [guide de maintenance](docs/maintenance.md) décrit la configuration, la persistance, la construction locale et les scripts autonomes.
 
