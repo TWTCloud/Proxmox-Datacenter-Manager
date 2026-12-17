@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: Image tag or digest
-      placeholder: ghcr.io/williamboglietti/proxmox-datacenter-manager:1.1.10
+      placeholder: ghcr.io/twtcloud/proxmox-datacenter-manager:1.1.10
     validations:
       required: true
   - type: textarea
