@@ -167,11 +167,11 @@ jobs:
 
       - name: Tag & push (version exacte uniquement)
         env:
-          GHCR: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
           DH: ${{ env.DOCKERHUB_IMAGE }}
           V: ${{ matrix.version }}
         run: |
           set -euo pipefail
+          GHCR="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$IMAGE_NAME"
           # Tags X.Y.Z exacts seulement. Les alias mobiles (latest, X.Y) sont la
           # propriété exclusive de docker-publish.yml : aucun chevauchement, donc
           # pas de course entre workflows sur ces tags.
@@ -187,11 +187,11 @@ jobs:
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          GHCR: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
           DH: ${{ env.DOCKERHUB_IMAGE }}
           V: ${{ matrix.version }}
         run: |
           set -euo pipefail
+          GHCR="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$IMAGE_NAME"
           TAG="v$V"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG déjà présente."
