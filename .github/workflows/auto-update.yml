@@ -9,9 +9,16 @@ on:
     - cron: "37 6 * * 1" # chaque lundi à 06:37 UTC : rebuild Debian
   workflow_dispatch:
 
+concurrency:
+  group: pdm-auto-update
+
+env:
+  DOCKERHUB_IMAGE: docker.io/twtcloud/proxmox-datacenter-manager
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       packages: read
@@ -19,8 +26,6 @@ jobs:
       missing_versions: ${{ steps.detect.outputs.missing_versions }}
       has_missing_versions: ${{ steps.detect.outputs.has_missing_versions }}
       needs_latest: ${{ steps.detect.outputs.needs_latest }}
-      available: ${{ steps.detect.outputs.available }}
-      current: ${{ steps.detect.outputs.current }}
     steps:
       - name: Login to GHCR
         uses: docker/login-action@v4
@@ -33,8 +38,23 @@ jobs:
         id: detect
         run: |
           set -euo pipefail
-          IMAGE=ghcr.io/${{ github.repository_owner }}/proxmox-datacenter-manager
-          VERSIONS=$(docker run --rm debian:trixie-slim bash -c '
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/proxmox-datacenter-manager"
+
+          manifest_digest() {
+            local ref=$1 result
+            if result=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$ref" 2>&1); then
+              if [[ "$result" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+                printf '%s\n' "$result"
+                return
+              fi
+            elif [[ "$result" == "ERROR: $ref: not found" ]]; then
+              return 0
+            fi
+            printf '::error::Impossible de lire le manifeste %s : %s\n' "$ref" "$result" >&2
+            return 1
+          }
+
+          VERSIONS=$(docker run --rm --platform linux/amd64 debian:trixie-slim bash -c '
             set -e
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
@@ -43,7 +63,7 @@ jobs:
               https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg
             printf "%s\n" \
               "Types: deb" \
-              "URIs: http://download.proxmox.com/debian/pdm" \
+              "URIs: https://download.proxmox.com/debian/pdm" \
               "Suites: trixie" \
               "Components: pdm-no-subscription" \
               "Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg" \
@@ -57,7 +77,9 @@ jobs:
 
           MISSING=""
           for VERSION in $VERSIONS; do
-            if ! docker manifest inspect "$IMAGE:$VERSION" >/dev/null 2>&1; then
+            GHCR_DIGEST=$(manifest_digest "$IMAGE:$VERSION")
+            DOCKERHUB_DIGEST=$(manifest_digest "$DOCKERHUB_IMAGE:$VERSION")
+            if [[ -z "$GHCR_DIGEST" || -z "$DOCKERHUB_DIGEST" ]]; then
               MISSING="${MISSING}${MISSING:+ }$VERSION"
             fi
           done
@@ -74,14 +96,17 @@ jobs:
           done
 
           CURRENT=""
-          if docker pull -q "$IMAGE:latest" >/dev/null 2>&1; then
-            CURRENT=$(docker run --rm --entrypoint dpkg-query "$IMAGE:latest" \
+          GHCR_LATEST=$(manifest_digest "$IMAGE:latest")
+          DOCKERHUB_LATEST=$(manifest_digest "$DOCKERHUB_IMAGE:latest")
+          if [[ -n "$GHCR_LATEST" ]]; then
+            docker pull -q --platform linux/amd64 "$IMAGE@$GHCR_LATEST" >/dev/null
+            CURRENT=$(docker run --rm --platform linux/amd64 --entrypoint dpkg-query "$IMAGE@$GHCR_LATEST" \
               -W -f='${Version}' proxmox-datacenter-manager)
             CURRENT=${CURRENT%%[-+]*}
           fi
 
           NEEDS_LATEST=false
-          if [ "$LATEST_MISSING" = true ] || [ "$CURRENT" != "$LATEST" ]; then
+          if [[ "$LATEST_MISSING" == true || "$CURRENT" != "$LATEST" || "$GHCR_LATEST" != "$DOCKERHUB_LATEST" ]]; then
             NEEDS_LATEST=true
           fi
 
@@ -89,19 +114,17 @@ jobs:
             echo "missing_versions=$HISTORICAL"
             echo "has_missing_versions=$HAS_HISTORICAL"
             echo "needs_latest=$NEEDS_LATEST"
-            echo "available=$LATEST"
-            echo "current=$CURRENT"
           } >> "$GITHUB_OUTPUT"
 
           if [ "$HAS_HISTORICAL" = true ]; then
-            echo "::notice::Versions exactes absentes de GHCR : $HISTORICAL"
+            echo "::notice::Versions historiques absentes d'au moins un registre : $HISTORICAL"
           else
-            echo "::notice::Toutes les versions PDM historiques sont présentes sur GHCR."
+            echo "::notice::Toutes les versions PDM historiques sont présentes sur les deux registres."
           fi
           if [ "$NEEDS_LATEST" = true ]; then
             echo "::notice::Alias latest à publier : PDM ${CURRENT:-absent} -> $LATEST"
           else
-            echo "::notice::Alias latest déjà à jour sur PDM $LATEST."
+            echo "::notice::Alias latest déjà à jour sur PDM $LATEST dans les deux registres."
           fi
 
   publish-missing:

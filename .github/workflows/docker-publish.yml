@@ -74,7 +74,7 @@ jobs:
 
           # Versions du paquet principal dans le dépôt : déterminer si cette version
           # est la plus récente (globale et de sa série) pour les alias latest/X.Y.
-          ALL=$(curl -fsSL http://download.proxmox.com/debian/pdm/dists/trixie/pdm-no-subscription/binary-amd64/Packages \
+          ALL=$(curl -fsSL https://download.proxmox.com/debian/pdm/dists/trixie/pdm-no-subscription/binary-amd64/Packages \
             | awk '/^Package: proxmox-datacenter-manager$/{p=1} p && /^Version:/{print $2; p=0}' \
             | sed 's/[-+].*//' | sort -V -u)
           HIGHEST=$(echo "$ALL" | tail -1)
@@ -175,11 +175,11 @@ jobs:
       - name: Tag & push
         if: github.event_name != 'pull_request'
         env:
-          GHCR: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
           DH: ${{ env.DOCKERHUB_IMAGE }}
           TAGS: ${{ steps.ver.outputs.tags }}
         run: |
           set -euo pipefail
+          GHCR="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$IMAGE_NAME"
           for reg in "$GHCR" "$DH"; do
             for t in $TAGS; do
               docker tag pdm-ci:build "$reg:$t"
@@ -191,12 +191,12 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-          GHCR: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
           DH: ${{ env.DOCKERHUB_IMAGE }}
           PDM: ${{ steps.ver.outputs.pdm }}
           TAGS: ${{ steps.ver.outputs.tags }}
         run: |
           set -euo pipefail
+          GHCR="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$IMAGE_NAME"
           V="$PDM"
           TAG="v$V"
           # « Latest » sur GitHub seulement pour la version la plus récente
