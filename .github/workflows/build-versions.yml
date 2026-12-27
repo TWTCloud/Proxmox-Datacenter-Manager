@@ -28,6 +28,7 @@ env:
 jobs:
   prep:
     runs-on: ubuntu-latest
+    permissions: {}
     outputs:
       matrix: ${{ steps.set.outputs.matrix }}
     steps:
