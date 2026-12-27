@@ -12,6 +12,8 @@ on:
 jobs:
   description:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
       - name: Sync README to Docker Hub
