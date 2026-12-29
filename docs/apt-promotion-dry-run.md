@@ -2,7 +2,9 @@
 
 ## Capturer et détecter
 
-La source commune à la détection, au build et à la promotion est `scripts/pdm.sources`. Conserver, pour chaque capture, `dists/trixie/InRelease` et `dists/trixie/pdm-no-subscription/binary-amd64/Packages.gz` de la racine HTTPS déclarée, dans un répertoire local. Conserver la date de récupération séparément et reprendre une capture juste avant de décider des alias. Utiliser le trousseau Trixie officiel vérifié par le SHA-256 déjà épinglé, puis lancer localement le planificateur avec `gpgv` et `dpkg` disponibles.
+La source commune à la détection, au build et à la promotion est `scripts/pdm.sources`. Depuis la racine HTTPS déclarée, récupérer `dists/trixie/InRelease` et `dists/trixie/pdm-no-subscription/binary-amd64/Packages.gz`. Enregistrer les deux fichiers directement dans chaque répertoire de capture, sous les noms `InRelease` et `Packages.gz`. Indiquer le chemin de la première capture dans `detection` et celui de la seconde dans `promotion`.
+
+Conserver la date de récupération séparément et reprendre une capture juste avant de décider des alias. Utiliser le trousseau Trixie officiel vérifié par le SHA-256 déjà épinglé, puis lancer localement le planificateur avec `gpgv` et `dpkg` disponibles.
 
 ```bash
 python3 scripts/pdm-apt-plan.py --keyring "$keyring" "$detection" detect > "$plan"
