@@ -21,9 +21,14 @@ jobs:
 
       - name: Vérifier le diff et la documentation
         id: diff
+        shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
-        run: python3 .github/scripts/classify_changes.py "$BASE_SHA" HEAD >> "$GITHUB_OUTPUT"
+        run: |
+          # La base décide quels contrôles exiger pour les changements proposés.
+          classifier="$RUNNER_TEMP/classify_changes.py"
+          git show "$BASE_SHA:.github/scripts/classify_changes.py" > "$classifier"
+          python3 -I "$classifier" "$BASE_SHA" HEAD >> "$GITHUB_OUTPUT"
 
   image:
     needs: changes
